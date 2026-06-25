@@ -11,14 +11,17 @@ const DEFAULT_PORT = "80"
 export function App() {
 
 
-  const imageCrlArrow = useRef(null)
-  const imageCrlStop = useRef(null)
+  // const imageCrlArrow = useRef(null)
+  // const imageCrlStop = useRef(null)
   // ipTextAddr - це текст, який вводить користувач (наприклад, "192.168.4.1")
   const [ipTextAddr, setTextAddr] = useState("192.168.4.1")
   // ipAddr - це повний базовий URL (наприклад, "http://192.168.4.1:80")
   const [ipAddr, setAddr] = useState("")
   const [resp, setResp] = useState<string>("")
   const [isLoad, setIsLoad] = useState<boolean>(false)
+  // Для затримки відправки команд руху (уникаємо перегрузки сервера)
+  const lastMoveCommandTime = useRef<number>(0)
+  const MOVE_THROTTLE_MS = 50 // Мінімум 50мс між командами
 
   /**
    * Надсилає HTTP GET запит на вказаний URL.
@@ -54,13 +57,18 @@ async function sendRequest(url: string) {
    * @param command Буквений літерал команди (наприклад, "F", "a", "u/120#").
    */
   const sendCommand = async (command: string) => {
-    if(isLoad) return
     if (!ipAddr) {
       console.warn("IP Address not set. Cannot send command.")
       return
     }
     const fullUrl = `${ipAddr}/btn/${command}`
-    await sendRequest(fullUrl)
+    // Для команд руху (F, L, R, B, S) - не чекаємо відповідь
+    if (['F', 'L', 'R', 'B', 'S'].includes(command)) {
+      sendRequest(fullUrl) // без await - не блокуємо UI
+    } else {
+      // Для інших команд - чекаємо відповідь
+      await sendRequest(fullUrl)
+    }
   }
 
   /**
@@ -85,6 +93,26 @@ async function sendRequest(url: string) {
     // але для простоти прикладу залишаємо послідовне надсилання.
     sendCommand(r)
     setTimeout(()=>(sendCommand(s)),100)
+  }
+
+  /**
+   * Обработчик нажатия кнопки управления - отправляет команду движения
+   */
+  const handleMoveStart = (command: string) => {
+    const now = Date.now()
+
+    if (now - lastMoveCommandTime.current >= MOVE_THROTTLE_MS) {
+      lastMoveCommandTime.current = now
+      sendCommand(command)
+    }
+  }
+
+  /**
+   * Обработчик отпускания кнопки управления - отправляет команду остановки
+   */
+  const handleMoveEnd = () => {
+
+    sendCommand('S')
   }
 
   /**
@@ -214,29 +242,61 @@ async function sendRequest(url: string) {
         <h2>🕹️ "Ручне керування"</h2>
         <div className="controls-wrapper">
           <div className="robot-controls">
-            <button className="control-btn up" onClick={() => sendCommand('F')}>
-              <img ref={imageCrlArrow} src="./control_arrow.png" alt="Forward"/>
+            <div className="grab-release">
+
+           
+            <button className="speed-menu speed-inc-btn" onClick={() => captureBall(true)}>Grab</button>
+
+            <button 
+              className="control-btn up" 
+              onMouseDown={() => handleMoveStart('F')}
+              onMouseUp={handleMoveEnd}
+              onTouchStart={() => handleMoveStart('F')}
+              onTouchEnd={handleMoveEnd}
+            >
+              &#8613;
             </button>
+            <button className="speed-menu speed-dec-btn" onClick={() => captureBall(false)}>Release</button>
+          </div>
             <div className="middle-row">
-              <button className="control-btn left" onClick={() => sendCommand('L')}>
-                <img ref={imageCrlArrow} src="./control_arrow.png" alt="Left"/>
+              <button 
+                className="control-btn left" 
+                onMouseDown={() => handleMoveStart('L')}
+                onMouseUp={handleMoveEnd}
+                onTouchStart={() => handleMoveStart('L')}
+                onTouchEnd={handleMoveEnd}
+              >
+                &#8592;
               </button>
-              <button className="control-btn stop" onClick={() => sendCommand('S')}>
-                <img ref={imageCrlStop} src="./control_stop.png" alt="Stop"/>
+              <button 
+                className="control-btn stop" 
+                onClick={() => sendCommand('S')}
+              >
+                &#8419;
               </button>
-              <button className="control-btn right" onClick={() => sendCommand('R')}>
-                <img ref={imageCrlArrow} src="./control_arrow.png" alt="Right"/>
+              <button 
+                className="control-btn right" 
+                onMouseDown={() => handleMoveStart('R')}
+                onMouseUp={handleMoveEnd}
+                onTouchStart={() => handleMoveStart('R')}
+                onTouchEnd={handleMoveEnd}
+              >
+                
+                &#8594;
               </button>
             </div>
-            <button className="control-btn down" onClick={() => sendCommand('B')}>
-              <img ref={imageCrlArrow} src="./control_arrow.png" alt="Backward"/>
+            <button 
+              className="control-btn down" 
+              onMouseDown={() => handleMoveStart('B')}
+              onMouseUp={handleMoveEnd}
+              onTouchStart={() => handleMoveStart('B')}
+              onTouchEnd={handleMoveEnd}
+            >
+              &#8595;
             </button>
           </div>
           
-          <div className="speed-menu">
-            <button className="speed-inc-btn" onClick={() => captureBall(true)}>Grab</button>
-            <button className="speed-dec-btn" onClick={() => captureBall(false)}>Release</button>
-          </div>
+
         </div>
       </div>
     </div>

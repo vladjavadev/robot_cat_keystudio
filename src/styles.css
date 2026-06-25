@@ -1,4 +1,19 @@
-
+.control-btn, 
+.control-btn img {
+  /* Запрещаем выделение текста и картинок */
+  -webkit-user-select: none;  /* Safari */
+  -ms-user-select: none;      /* IE 10+ */
+  user-select: none;          /* Стандарт */
+  
+  /* Отключаем системное контекстное меню (вызов "сохранить картинку") */
+  -webkit-touch-callout: none; 
+  
+  /* Отключаем подсвечивание тапов на Android/iOS */
+  -webkit-tap-highlight-color: transparent;
+  
+  /* Запрещаем браузеру обрабатывать жесты на этих кнопках (свайпы, зум) */
+  touch-action: none;
+}
 
 .middle-row {
   display: flex;
@@ -59,13 +74,30 @@ button {
   justify-content: center; /* ставимо блоки поруч */
 }
 
+.grab-release {
+  display: flex;
+  gap: 40px;
+  align-items: center; /* все элементы в строке будут на одном уровне */
+}
+.middle-row {
+  display: flex;
+  gap: 10px;
+  align-items: center; /* все элементы в строке будут на одном уровне */
+}
+
 .speed-menu {
 
   display: flex;
-  flex-direction: column; /* вертикально */
+  flex-direction: row; /* вертикально */
   align-self: flex-top;
   gap: 10px;
   padding-left: 40px;
+  border-radius: 40px;
+  width: 80px;
+  height: 80px;
+  justify-content: center;
+  align-items: center;
+
 
 }
 .speed-menu button {
@@ -94,6 +126,7 @@ button {
   align-items: center;
   align-self: flex-end;
   gap: 15px;
+  margin-right: 40px;
 }
 
 .middle-row {
