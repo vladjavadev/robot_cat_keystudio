@@ -249,10 +249,12 @@ async function sendRequest(url: string) {
 
             <button 
               className="control-btn up" 
-              onMouseDown={() => handleMoveStart('F')}
-              onMouseUp={handleMoveEnd}
-              onTouchStart={() => handleMoveStart('F')}
-              onTouchEnd={handleMoveEnd}
+              onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture(event.pointerId)
+                handleMoveStart('F')
+              }}
+              onPointerUp={handleMoveEnd}
+              onPointerCancel={handleMoveEnd}
             >
               &#8613;
             </button>
@@ -261,10 +263,12 @@ async function sendRequest(url: string) {
             <div className="middle-row">
               <button 
                 className="control-btn left" 
-                onMouseDown={() => handleMoveStart('L')}
-                onMouseUp={handleMoveEnd}
-                onTouchStart={() => handleMoveStart('L')}
-                onTouchEnd={handleMoveEnd}
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  handleMoveStart('L')
+                }}
+                onPointerUp={handleMoveEnd}
+                onPointerCancel={handleMoveEnd}
               >
                 &#8592;
               </button>
@@ -276,10 +280,12 @@ async function sendRequest(url: string) {
               </button>
               <button 
                 className="control-btn right" 
-                onMouseDown={() => handleMoveStart('R')}
-                onMouseUp={handleMoveEnd}
-                onTouchStart={() => handleMoveStart('R')}
-                onTouchEnd={handleMoveEnd}
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  handleMoveStart('R')
+                }}
+                onPointerUp={handleMoveEnd}
+                onPointerCancel={handleMoveEnd}
               >
                 
                 &#8594;
@@ -287,10 +293,12 @@ async function sendRequest(url: string) {
             </div>
             <button 
               className="control-btn down" 
-              onMouseDown={() => handleMoveStart('B')}
-              onMouseUp={handleMoveEnd}
-              onTouchStart={() => handleMoveStart('B')}
-              onTouchEnd={handleMoveEnd}
+              onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture(event.pointerId)
+                handleMoveStart('B')
+              }}
+              onPointerUp={handleMoveEnd}
+              onPointerCancel={handleMoveEnd}
             >
               &#8595;
             </button>
